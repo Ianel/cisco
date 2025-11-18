@@ -2,7 +2,8 @@
 
 ## Setup
 
-- Clone the repository: `git clone https://github.com/Ianel/cisco-backend.git`
+- Clone the repository: `git clone https://github.com/Ianel/cisco.git`
+- Go to `backend/`
 - Install dependencies: `npm install`
 - Generate `JWT_SECRET_KEY` with: `npm run jwt:generate`
 - Copy the generated key to `.env`
