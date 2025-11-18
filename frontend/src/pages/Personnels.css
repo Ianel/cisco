@@ -1,0 +1,117 @@
+/* === Container général === */
+.container {
+  background-color: #fff8e7; /* fond ivoire doux */
+  min-height: 100vh;
+  padding: 30px;
+  font-family: "Segoe UI", sans-serif;
+  width: 100%;
+}
+
+/* === Cartes === */
+.card {
+  background-color: #f4fbfb; /* bleu très clair */
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+.card.official h2 {
+  color: #1b3b5f; /* texte bleu foncé */
+  font-weight: 700;
+  font-size: 1.8rem;
+}
+
+/* === Boutons === */
+.btn {
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.btn.btn-alt {
+  background: #4db6ac; /* vert doux */
+  color: #fff;
+}
+
+.btn.btn-alt:hover {
+  background: #26a69a; /* vert plus vif au hover */
+  transform: translateY(-2px);
+}
+
+.btn.btn-danger {
+  background: #ef4444; /* rouge pour danger/supprimer */
+  color: #fff;
+}
+
+.btn.btn-danger:hover {
+  background: #b91c1c;
+  transform: translateY(-2px);
+}
+
+/* === Formulaires / Recherche === */
+.card input[type="text"],
+.card input[type="date"] {
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.card input[type="text"]:focus,
+.card input[type="date"]:focus {
+  border-color: #4db6ac; /* accent vert doux au focus */
+  box-shadow: 0 0 6px rgba(77, 182, 172, 0.3);
+}
+
+/* === Tableau === */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  margin-top: 10px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.table thead {
+  background-color: #4db6ac; /* vert doux pour l'entête */
+  color: #fff;
+}
+
+.table th,
+.table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e0f2f1;
+  color: #1b3b5f;
+}
+
+.table th:last-child,
+.table td:last-child {
+  text-align: right;
+}
+
+.table tbody tr:hover {
+  background-color: #f0fdfd; /* survol plus clair */
+  transition: background 0.3s;
+}
+
+.table + div {
+  text-align: center;
+  font-style: italic;
+  color: #64748b;
+  padding: 16px;
+}
