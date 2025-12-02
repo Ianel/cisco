@@ -14,29 +14,28 @@ export default function Dashboard() {
     axios
       .get(`${API_URL}/services`, {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       })
-      .then(res => res.data)
-      .then(data => {
+      .then((res) => res.data)
+      .then((data) => {
         setServices(data.data);
-      })
+      });
 
     axios
       .get(`${API_URL}/employees`, {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       })
       .then((res) => res.data)
       .then((data) => {
-         const stats = {};
+        const stats = {};
         data.data.forEach((p) => {
           stats[p.service_id] = (stats[p.service_id] || 0) + 1;
         });
         setTotalFonctions(stats);
         setEmployees(data.data);
-        
       })
       .catch((err) => console.log(err));
   }, [token]);

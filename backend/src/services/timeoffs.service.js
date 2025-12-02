@@ -2,6 +2,17 @@ import db from "../config/db.js";
 import { computeDuration, CustomError } from "../utils/helpers.js";
 
 /**
+ * Convert date string to MySQL date format (YYYY-MM-DD)
+ * @param {string} dateStr - Date string to convert
+ * @returns {string|null} Converted date string or null if input is invalid
+ */
+function toMySQLDate(dateStr) {
+  if (!dateStr) return null;
+  // Remove 'T' and 'Z', keep only date part
+  return dateStr.split("T")[0];
+}
+
+/**
  * Get all timeoffs with related data
  * @returns {Promise<Array>} Array of all timeoffs with employee and type info
  */
@@ -9,7 +20,7 @@ const fetchAllTimeoffs = async () => {
   const sql = `
     SELECT t.*, 
            tt.label AS timeoff_type_label,
-           e.first_name, e.last_name, e.employee_number
+           e.first_name, e.last_name
     FROM Timeoffs t
     LEFT JOIN Timeoff_types tt ON t.timeoff_type_id = tt.timeoff_type_id
     LEFT JOIN Employees e ON t.employee_id = e.employee_id
@@ -43,7 +54,7 @@ const fetchTimeoffsByEmployeeId = async (employeeId) => {
  */
 const findTimeoffById = async (timeoffId) => {
   const sql = `
-    SELECT t.*, tt.label AS timeoff_type_label, e.first_name, e.last_name, e.employee_number
+    SELECT t.*, tt.label AS timeoff_type_label, e.first_name, e.last_name
     FROM Timeoffs t
     LEFT JOIN Timeoff_types tt ON t.timeoff_type_id = tt.timeoff_type_id
     LEFT JOIN Employees e ON t.employee_id = e.employee_id
@@ -131,11 +142,16 @@ export const createTimeoff = async (timeoffData) => {
     );
   }
 
+  // Ensure duration is a number or null
+  let safeDuration = duration;
+  if (safeDuration === "" || safeDuration === undefined) safeDuration = null;
+  if (safeDuration !== null) safeDuration = Number(safeDuration);
+
   // Compute duration if needed
   const computedDuration = computeTimeoffDuration(
     start_date,
     end_date,
-    duration,
+    safeDuration,
   );
 
   const sql = `
@@ -146,8 +162,8 @@ export const createTimeoff = async (timeoffData) => {
   const params = [
     Number(employee_id),
     Number(timeoff_type_id),
-    start_date,
-    end_date || null,
+    toMySQLDate(start_date),
+    end_date ? toMySQLDate(end_date) : null,
     computedDuration,
     status || null,
   ];
@@ -191,6 +207,9 @@ export const updateTimeoff = async (timeoffId, updateData) => {
       if (field === "employee_id" || field === "timeoff_type_id") {
         val =
           val === null || val === undefined || val === "" ? null : Number(val);
+      }
+      if ((field === "start_date" || field === "end_date") && val) {
+        val = toMySQLDate(val);
       }
 
       setParts.push(`${field} = ?`);

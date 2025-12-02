@@ -59,7 +59,7 @@ const verifyPassword = async (plainPassword, hashedPassword) => {
  * @returns {string} JWT token
  */
 const generateToken = (userId) => {
-  return jwt.sign({ user_id: userId }, env.JWT_SECRET_KEY, { expiresIn: "1h" });
+  return jwt.sign({ user_id: userId }, env.JWT_SECRET_KEY, { expiresIn: "1d" });
 };
 
 /**

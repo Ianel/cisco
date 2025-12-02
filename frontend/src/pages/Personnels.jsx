@@ -5,10 +5,9 @@ import { API_URL, FILE_URL } from "../constants/urls";
 import { getToken } from "../helpers/token";
 
 function Personnels() {
-
   const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState("");
-  const [profilePhoto, setProfilePhoto] = useState(null)
+  const [profilePhoto, setProfilePhoto] = useState(null);
   const [services, setServices] = useState([]);
   const [formVisible, setFormVisible] = useState(false);
   const [currentEmployee, setCurrentEmployee] = useState({
@@ -27,57 +26,59 @@ function Personnels() {
   });
   const token = getToken();
 
-   const fetchServices = useCallback(() => {
-        axios
-          .get(`${API_URL}/services`, {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          })
-          .then((res) => res.data)
-          .then((data) => {
-            if (data.success) {
-              
-              setServices(data.data);
-            }
-          })
-          .catch((err) => console.log(err));
-      }, [token]); 
+  const fetchServices = useCallback(() => {
+    axios
+      .get(`${API_URL}/services`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((res) => res.data)
+      .then((data) => {
+        if (data.success) {
+          setServices(data.data);
+        }
+      })
+      .catch((err) => console.log(err));
+  }, [token]);
 
-      const fetchEmployees = useCallback(() => {
-        axios
-          .get(`${API_URL}/employees`, {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          })
-          .then((res) => res.data)
-          .then((data) => {
-            if (data.success) {
-              let formattedEmployee = data.data.map(e => ({
-                ...e,
-                hiring_date: e.hiring_date.split("T")[0]
-              }))
-              setEmployees(formattedEmployee);
-            }
-          })
-          .catch((err) => console.log(err));
-      }, [token]);
-
+  const fetchEmployees = useCallback(() => {
+    axios
+      .get(`${API_URL}/employees`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((res) => res.data)
+      .then((data) => {
+        if (data.success) {
+          let formattedEmployee = data.data.map((e) => ({
+            ...e,
+            hiring_date: e.hiring_date.split("T")[0],
+          }));
+          setEmployees(formattedEmployee);
+        }
+      })
+      .catch((err) => console.log(err));
+  }, [token]);
 
   // Récupérer tous les employees
   useEffect(() => {
-    fetchServices(); 
+    fetchServices();
     fetchEmployees();
   }, [profilePhoto, fetchEmployees, fetchServices]);
 
-
+  const getServiceLabel = (service_id) => {
+    const service = services.find((s) => s.service_id === service_id);
+    return service ? service.label : "N/A";
+  };
 
   const filtered = employees.filter(
     (p) =>
       p.last_name.toLowerCase().includes(search.toLowerCase()) ||
-      p.first_name.toLowerCase().includes(search.toLowerCase()) 
-     // p.service_id.toLowerCase().includes(search.toLowerCase())
+      p.first_name.toLowerCase().includes(search.toLowerCase()) ||
+      p.job_title.toLowerCase().includes(search.toLowerCase()) ||
+      getServiceLabel(p.service_id).toLowerCase().includes(search.toLowerCase())
   );
 
   // Supprimer
@@ -85,10 +86,10 @@ function Personnels() {
     if (window.confirm("Voulez-vous vraiment supprimer ce personnel ?")) {
       axios
         .delete(`${API_URL}/employees/${id}`, {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          })
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
         .then(() => setEmployees(employees.filter((p) => p.employee_id !== id)))
         .catch((err) => console.log(err));
     }
@@ -96,57 +97,80 @@ function Personnels() {
 
   // Ajouter / Modifier
   const handleSubmit = () => {
+    const {
+      first_name,
+      last_name,
+      address,
+      hiring_date,
+      phone_number,
+      email,
+      salary,
+      job_title,
+      cin_number,
+    } = currentEmployee;
 
-    const { first_name, last_name, address, hiring_date, phone_number, email, salary, job_title, cin_number } = currentEmployee;
- 
-    if (!first_name || !last_name || !address || !hiring_date || !phone_number || !email || !salary || !job_title || !cin_number) {
+    if (
+      !first_name ||
+      !last_name ||
+      !address ||
+      !hiring_date ||
+      !phone_number ||
+      !email ||
+      !salary ||
+      !job_title ||
+      !cin_number
+    ) {
       alert("Veuillez remplir tous les champs !");
       return;
     }
 
     const form = new FormData();
-    form.append("profilePhoto",profilePhoto);
+    form.append("profilePhoto", profilePhoto);
 
     if (currentEmployee.employee_id) {
-
-      axios.post(`${API_URL}/upload-profilePhoto`, form, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      })
-      .then(res => res.data)
-      .then(data => {
-        if (data.success) {
-          
+      axios
+        .post(`${API_URL}/upload-profilePhoto`, form, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        })
+        .then((res) => res.data)
+        .then((data) => {
+          if (data.success) {
             axios
-              .put(`${API_URL}/employees/${currentEmployee.employee_id}`, {
-                ...currentEmployee,
-                photo_url: `${FILE_URL}/${data.data}`
-              }, {
+              .put(
+                `${API_URL}/employees/${currentEmployee.employee_id}`,
+                {
+                  ...currentEmployee,
+                  photo_url: `${FILE_URL}/${data.data}`,
+                },
+                {
                   headers: {
-                    Authorization: `Bearer ${token}`
-                  }
-                })
+                    Authorization: `Bearer ${token}`,
+                  },
+                }
+              )
               .then((rep) => rep.data)
               .then((finalRes) => {
                 if (finalRes.success) {
-                 setEmployees(
-                  employees.map((p) =>
-                    p.employee_id === currentEmployee.employee_id ? currentEmployee : p
-                  )
-                );
+                  setEmployees(
+                    employees.map((p) =>
+                      p.employee_id === currentEmployee.employee_id
+                        ? currentEmployee
+                        : p
+                    )
+                  );
                 }
                 setFormVisible(false);
 
-                fetchEmployees()
+                fetchEmployees();
               })
               .catch((err) => console.log(err));
-
-        }
-      });
+          }
+        });
 
       // Modifier
-    /*   axios
+      /*   axios
         .put(`${API_URL}/employees/${currentEmployee.employee_id}`, currentEmployee, {
             headers: {
               Authorization: `Bearer ${token}`
@@ -164,42 +188,45 @@ function Personnels() {
     } else {
       // Ajouter
 
-      axios.post(`${API_URL}/upload-profilePhoto`, form, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      })
-      .then(res => res.data)
-      .then(data => {
-        if (data.success) {
-          console.log("url" + data.data);
+      axios
+        .post(`${API_URL}/upload-profilePhoto`, form, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        })
+        .then((res) => res.data)
+        .then((data) => {
+          if (data.success) {
+            console.log("url" + data.data);
 
             axios
-            .post(`${API_URL}/employees`, {
-              ...currentEmployee,
-              photo_url: `${FILE_URL}/${data.data}`
-            }, {
-                headers: {
-                  Authorization: `Bearer ${token}`
+              .post(
+                `${API_URL}/employees`,
+                {
+                  ...currentEmployee,
+                  photo_url: `${FILE_URL}/${data.data}`,
+                },
+                {
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                  },
                 }
+              )
+              .then((rep) => rep.data)
+              .then((finalRes) => {
+                if (finalRes.success) {
+                  setEmployees((prevemployees) => [
+                    ...prevemployees,
+                    currentEmployee,
+                  ]);
+                }
+                setFormVisible(false);
+
+                fetchEmployees();
               })
-            .then((rep) => rep.data)
-            .then((finalRes) => {
-              if (finalRes.success) {
-                setEmployees((prevemployees) => [
-                  ...prevemployees,
-                  currentEmployee,
-                ]);
-              }
-              setFormVisible(false);
-
-                fetchEmployees()
-            })
-            .catch((err) => console.log(err));
-        }
-      });
-
-    
+              .catch((err) => console.log(err));
+          }
+        });
     }
   };
 
@@ -236,7 +263,7 @@ function Personnels() {
               hiring_date: "",
               job_title: "",
               photo_url: null,
-              salary: null
+              salary: null,
             });
             setFormVisible(true);
           }}
@@ -277,7 +304,7 @@ function Personnels() {
             {currentEmployee.id ? "Modifier Employee" : "Ajouter Employee"}
           </h3>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-          {/*   <input
+            {/*   <input
               type="number"
               placeholder="Service ID"
               value={currentEmployee.service_id}
@@ -288,14 +315,25 @@ function Personnels() {
                 })
               }
             /> */}
-            <select name="service" id="service" onChange={(e) => setCurrentEmployee({
-              ...currentEmployee,
-              service_id: e.currentTarget.value
-            })}>
-                <option>Choisissez un service: </option>              
-                {services && services.map(s => {
-                return <option value={s.service_id} key={s.service_id}>{s.label}</option>
-              })}
+            <select
+              name="service"
+              id="service"
+              onChange={(e) =>
+                setCurrentEmployee({
+                  ...currentEmployee,
+                  service_id: e.currentTarget.value,
+                })
+              }
+            >
+              <option>Choisissez un service: </option>
+              {services &&
+                services.map((s) => {
+                  return (
+                    <option value={s.service_id} key={s.service_id}>
+                      {s.label}
+                    </option>
+                  );
+                })}
             </select>
             <input
               type="text"
@@ -341,7 +379,7 @@ function Personnels() {
                 })
               }
             />
-              <input
+            <input
               type="email"
               placeholder="Email"
               value={currentEmployee.email}
@@ -385,7 +423,7 @@ function Personnels() {
                 })
               }
             />
-             <input
+            <input
               type="text"
               placeholder="Poste"
               value={currentEmployee.job_title}
@@ -399,12 +437,9 @@ function Personnels() {
             <input
               type="file"
               placeholder="Photo de l'employé"
-              onChange={(e) =>
-                setProfilePhoto(e.target.files[0])
-              }
+              onChange={(e) => setProfilePhoto(e.target.files[0])}
             />
           </div>
-           
 
           <div style={{ marginTop: "10px" }}>
             <button className="btn btn-alt" onClick={handleSubmit}>
@@ -444,14 +479,24 @@ function Personnels() {
                 console.log("Nom" + p.nom);
                 return (
                   <tr key={p.employee_id}>
-                    <td>{p.photo_url ?  <img src={p.photo_url} alt="" width={24}/>  :  <p>N/A</p>}</td>
+                    <td>
+                      {p.photo_url ? (
+                        <img src={p.photo_url} alt="" width={24} />
+                      ) : (
+                        <p>N/A</p>
+                      )}
+                    </td>
                     <td>{p.cin_number}</td>
-                    <td>{p.last_name} {p.first_name}</td>
+                    <td>
+                      {p.last_name} {p.first_name}
+                    </td>
                     <td>{p.job_title}</td>
-                    <td>{p.service_id}</td>
+                    <td>{getServiceLabel(p.service_id)}</td>
                     <td>{p.address}</td>
                     <td>{p.salary}</td>
-                    <td>{p.phone_number} / {p.email}</td>
+                    <td>
+                      {p.phone_number} / {p.email}
+                    </td>
                     <td>{formatDate(p.hiring_date) || "N/A"}</td>
                     <td style={{ textAlign: "right" }}>
                       <button

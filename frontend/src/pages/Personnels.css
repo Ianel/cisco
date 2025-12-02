@@ -1,117 +1,336 @@
-/* === Container général === */
-.container {
-  background-color: #fff8e7; /* fond ivoire doux */
-  min-height: 100vh;
-  padding: 30px;
-  font-family: "Segoe UI", sans-serif;
-  width: 100%;
+/* === Variables CSS === */
+:root {
+  --primary-color: #3498db;
+  --secondary-color: #2c3e50;
+  --background-color: #f8f9fa;
+  --card-color: #ffffff;
+  --border-color: #e1e6ed;
+  --text-color: #2c3e50;
+  --text-light: #7f8c8d;
 }
 
-/* === Cartes === */
+/* === Reset et styles de base === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  line-height: 1.6;
+}
+
+/* === Container général === */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  background: var(--background-color);
+  min-height: 100vh;
+}
+
+/* === Header === */
+.header {
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--secondary-color);
+  margin-bottom: 10px;
+}
+
+/* === Layout principal === */
+.main-content {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 30px;
+}
+
+/* === Filtres === */
+.filters {
+  background-color: var(--card-color);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  height: fit-content;
+}
+
+.filters h2 {
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: var(--secondary-color);
+}
+
+.department-list {
+  list-style: none;
+}
+
+.department-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: color 0.2s;
+  display: flex;
+  justify-content: space-between;
+}
+
+.department-item:hover {
+  color: var(--primary-color);
+}
+
+.department-item.active {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+/* === Grille des employés === */
+.employees-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+/* === Cartes employés === */
+.employee-card {
+  background-color: var(--card-color);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.employee-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.employee-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.employee-photo {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: #e1e6ed;
+  margin-right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-light);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.employee-info h3 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.employee-info p {
+  font-size: 14px;
+  color: var(--text-light);
+}
+
+.employee-details {
+  margin-top: 15px;
+}
+
+.employee-detail {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.employee-detail i {
+  margin-right: 10px;
+  color: var(--primary-color);
+  width: 16px;
+  text-align: center;
+}
+
+/* === Barre de recherche === */
+.search-bar {
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.search-bar input {
+  width: 100%;
+  max-width: 300px;
+  padding: 12px 15px 12px 40px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border 0.2s;
+}
+
+.search-bar input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.search-bar i {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-light);
+}
+
+/* === Anciens styles conservés pour compatibilité === */
+
+/* === Card (conservé pour compatibilité) === */
 .card {
-  background-color: #f4fbfb; /* bleu très clair */
-  border-radius: 16px;
-  padding: 25px;
-  margin-bottom: 25px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  transition: transform 0.3s, box-shadow 0.3s;
+  background: var(--card-color);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
-}
-
-.card.official h2 {
-  color: #1b3b5f; /* texte bleu foncé */
-  font-weight: 700;
-  font-size: 1.8rem;
-}
-
-/* === Boutons === */
-.btn {
-  padding: 10px 20px;
-  border-radius: 10px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border: none;
-}
-
-.btn.btn-alt {
-  background: #4db6ac; /* vert doux */
-  color: #fff;
-}
-
-.btn.btn-alt:hover {
-  background: #26a69a; /* vert plus vif au hover */
   transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
-.btn.btn-danger {
-  background: #ef4444; /* rouge pour danger/supprimer */
-  color: #fff;
-}
-
-.btn.btn-danger:hover {
-  background: #b91c1c;
-  transform: translateY(-2px);
-}
-
-/* === Formulaires / Recherche === */
-.card input[type="text"],
-.card input[type="date"] {
-  padding: 12px 16px;
-  border-radius: 10px;
-  border: 1px solid #cbd5e1;
-  font-size: 15px;
-  outline: none;
-  transition: all 0.2s ease;
-  width: 100%;
-}
-
-.card input[type="text"]:focus,
-.card input[type="date"]:focus {
-  border-color: #4db6ac; /* accent vert doux au focus */
-  box-shadow: 0 0 6px rgba(77, 182, 172, 0.3);
-}
-
-/* === Tableau === */
+/* === Table (conservé pour compatibilité) === */
 .table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 15px;
-  margin-top: 10px;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.table thead {
-  background-color: #4db6ac; /* vert doux pour l'entête */
-  color: #fff;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
 }
 
 .table th,
 .table td {
-  padding: 14px 12px;
+  padding: 12px 10px;
   text-align: left;
-  border-bottom: 1px solid #e0f2f1;
-  color: #1b3b5f;
 }
 
-.table th:last-child,
-.table td:last-child {
-  text-align: right;
+.table th {
+  background: #f4f6f9;
+  font-weight: 600;
+  color: var(--secondary-color);
+  border-bottom: 2px solid var(--border-color);
 }
 
-.table tbody tr:hover {
-  background-color: #f0fdfd; /* survol plus clair */
-  transition: background 0.3s;
+.table tr {
+  border-bottom: 1px solid var(--border-color);
+  transition: background 0.2s ease;
 }
 
-.table + div {
-  text-align: center;
-  font-style: italic;
-  color: #64748b;
-  padding: 16px;
+.table tr:hover {
+  background: #f0f4f8;
+}
+
+/* === Buttons (conservé pour compatibilité) === */
+.btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-alt {
+  background-color: var(--primary-color);
+  color: #fff;
+}
+
+.btn-alt:hover {
+  background-color: #2980b9;
+}
+
+.btn-danger {
+  background-color: #e74c3c;
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background-color: #c0392b;
+}
+
+/* === Form inputs (conservé pour compatibilité) === */
+.card input,
+.card select {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border 0.2s;
+}
+
+.card input:focus,
+.card select:focus {
+  outline: none;
+  border: 1px solid var(--primary-color);
+}
+
+/* === Search bar (conservé pour compatibilité) === */
+input[placeholder*="Rechercher"] {
+  width: 100%;
+  max-width: 300px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  font-size: 14px;
+}
+
+/* === Images (conservé pour compatibilité) === */
+.table img {
+  border-radius: 50%;
+  object-fit: cover;
+  width: 30px;
+  height: 30px;
+}
+
+/* === Formulaire Ajouter / Modifier (conservé pour compatibilité) === */
+.card h3 {
+  margin-bottom: 15px;
+  color: var(--secondary-color);
+}
+
+.card .btn + .btn {
+  margin-left: 10px;
+}
+
+/* === Responsive === */
+@media (max-width: 768px) {
+  .main-content {
+    grid-template-columns: 1fr;
+  }
+
+  .employees-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .table th,
+  .table td {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  .card input,
+  .card select {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  .btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
 }

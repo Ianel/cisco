@@ -1,105 +1,167 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import "./Personnels.css";
+import { getToken } from "../helpers/token";
+
+function getDurationDays(start, end) {
+  if (!start || !end) return "";
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  if (isNaN(startDate) || isNaN(endDate)) return "";
+  const diff = Math.abs(endDate - startDate);
+  return Math.floor(diff / (1000 * 60 * 60 * 24)) + 1;
+}
 
 function Conges() {
-  const API_URL = "http://localhost:4000/api/conges"; // ← backend sur le port 4000
+  // ✅ Routes backend
+  const API_URL = "http://localhost:4000/api/timeoffs";
+  const API_PERSONNELS = "http://localhost:4000/api/employees";
+  const API_TYPES = "http://localhost:4000/api/timeoff-types";
+
+  const token = getToken();
 
   const [conges, setConges] = useState([]);
   const [personnels, setPersonnels] = useState([]);
-  const [selectedPersonnel, setSelectedPersonnel] = useState("");
+  const [types, setTypes] = useState([]);
   const [search, setSearch] = useState("");
   const [formVisible, setFormVisible] = useState(false);
+
   const [currentConge, setCurrentConge] = useState({
-    nom: "",
-    type: "",
-    date_debut: "",
-    date_fin: "",
-    //email: "",
-    duree: "",
-    statut: "",
+    employee_id: "",
+    timeoff_type_id: "",
+    start_date: "",
+    end_date: "",
+    duration: "",
+    status: "",
   });
 
-  // Récupérer tous les personnels
+  // --- Fetch Timeoffs ---
+  const fetchConges = useCallback(() => {
+    axios
+      .get(API_URL, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((res) => {
+        if (res.data.success) setConges(res.data.data);
+      })
+      .catch((err) => console.log(err));
+  }, [token]);
+
+  // --- Fetch Personnels ---
+  const fetchPersonnels = useCallback(() => {
+    axios
+      .get(API_PERSONNELS, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((res) => {
+        if (res.data.success) setPersonnels(res.data.data);
+      })
+      .catch((err) => console.log(err));
+  }, [token]);
+
+  // --- Fetch Timeoff Types ---
+  const fetchTypes = useCallback(() => {
+    axios
+      .get(API_TYPES, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      .then((res) => {
+        if (res.data.success) setTypes(res.data.data);
+      })
+      .catch((err) => console.log(err));
+  }, [token]);
+
   useEffect(() => {
-    fetchPersonnels();
     fetchConges();
-  }, []);
+    fetchPersonnels();
+    fetchTypes();
+  }, [fetchConges, fetchPersonnels, fetchTypes]);
 
-  const fetchConges = () => {
-    axios
-      .get(API_URL)
-      .then((res) => {
-        if (res.data.success) {
-          setConges(res.data.results);
-        }
-      })
-      .catch((err) => console.log(err));
+  // --- Filtrage par ID de personnel ---
+  const filtered =
+    conges &&
+    conges.filter(
+      (c) =>
+        String(c.first_name).toLowerCase().includes(search.toLowerCase()) ||
+        String(c.last_name).toLowerCase().includes(search.toLowerCase())
+    );
+
+  // --- Récupérer le nom de l'employé ---
+  const getEmployeeName = (id) => {
+    const emp = personnels.find((p) => p.employee_id === id);
+    return emp ? `${emp.first_name} ${emp.last_name}` : "Inconnu";
   };
 
-  const fetchPersonnels = () => {
-    axios
-      .get("http://localhost:4000/api/personnels")
-      .then((res) => {
-        if (res.data.success) {
-          setPersonnels(res.data.results);
-        }
-      })
-      .catch((err) => console.log(err));
+  // --- Récupérer le libellé du type de congé ---
+  const getTypeLabel = (id) => {
+    const type = types.find((t) => t.timeoff_type_id === id || t.id === id);
+    return type ? type.label : "Inconnu";
   };
 
-  const filtered = conges.filter((p) =>
-     p.nom.toLowerCase().includes(search.toLowerCase())
-  );
-
-  // Supprimer
+  // --- Supprimer un congé ---
   const handleSupprimer = (id) => {
-    if (window.confirm("Voulez-vous vraiment supprimer ce conge ?")) {
+    if (window.confirm("Voulez-vous vraiment supprimer ce congé ?")) {
       axios
-        .delete(`${API_URL}/${id}`)
-        .then(() => setConges(conges.filter((p) => p.id !== id)))
+        .delete(`${API_URL}/${id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+        .then(() => setConges(conges.filter((c) => c.timeoff_id !== id)))
         .catch((err) => console.log(err));
     }
   };
 
-  // Ajouter / Modifier
+  // --- Ajouter ou Modifier un congé ---
   const handleSubmit = () => {
-    //const { nom, prenom,adresse, fonction,contact, date_embauche } = currentConge;
-    const { nom, type, date_debut, date_fin, duree, statut } = currentConge;
-    //if (!nom || !prenom || !adresse|| !fonction || !contact || !date_embauche||) {
-    if (!nom || !type || !date_debut || !date_fin || !duree || !statut) {
+    const { employee_id, timeoff_type_id, start_date, end_date, status } =
+      currentConge;
+
+    if (
+      !employee_id ||
+      !timeoff_type_id ||
+      !start_date ||
+      !end_date ||
+      !status
+    ) {
       alert("Veuillez remplir tous les champs !");
       return;
     }
 
-    if (currentConge.id) {
+    if (currentConge.timeoff_id) {
       // Modifier
       axios
-        .put(`${API_URL}/${currentConge.id}`, currentConge)
+        .put(`${API_URL}/${currentConge.timeoff_id}`, currentConge, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
         .then(() => {
           setConges(
-            conges.map((p) => (p.id === currentConge.id ? currentConge : p))
+            conges.map((c) =>
+              c.timeoff_id === currentConge.timeoff_id ? currentConge : c
+            )
           );
           setFormVisible(false);
         })
         .catch((err) => console.log(err));
     } else {
       // Ajouter
-
-      //axios.get("http://localhost:4000/personnels");
-
       axios
-        .post(API_URL, {
-          type: currentConge.type,
-          nom: currentConge.nom,
-          start_date: currentConge.date_debut,
-          end_date: currentConge.date_fin,
-          duration: currentConge.duree,
-          statut: currentConge.statut,
+        .post(API_URL, currentConge, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         })
         .then((res) => {
           if (res.data.success) {
-            setConges((prevConges) => [...prevConges, currentConge]);
+            setConges((prevConges) => [...prevConges, res.data.data]);
           }
           setFormVisible(false);
         })
@@ -107,21 +169,18 @@ function Conges() {
     }
   };
 
+  // --- Format de date ---
   const formatDate = (val) => {
-    if (!val) return ""; // si vide ou null → on retourne vide
+    if (!val) return "";
     return new Date(val).toISOString().split("T")[0];
   };
 
   return (
     <div className="container">
-      {/* En-tête */}
+      {/* Header */}
       <div
         className="card official"
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
+        style={{ display: "flex", justifyContent: "space-between" }}
       >
         <h2 style={{ margin: 0, color: "var(--blue-main)" }}>
           Gestion des congés
@@ -130,12 +189,12 @@ function Conges() {
           className="btn btn-alt"
           onClick={() => {
             setCurrentConge({
-              nom: "",
-              type: "",
-              date_debut: "",
-              date_fin: "",
-              duree: "",
-              statut: "",
+              employee_id: "",
+              timeoff_type_id: "",
+              start_date: "",
+              end_date: "",
+              duration: "",
+              status: "",
             });
             setFormVisible(true);
           }}
@@ -151,116 +210,124 @@ function Conges() {
       >
         <input
           type="text"
-          placeholder="🔍 Rechercher un personnel..."
+          placeholder="🔍 Rechercher par ID personnel..."
           value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-          }}
+          onChange={(e) => setSearch(e.target.value)}
           style={{
             padding: "10px 14px",
             borderRadius: "8px",
             border: "1px solid rgba(0,0,0,0.15)",
             width: "300px",
-            fontSize: "15px",
           }}
         />
       </div>
 
-      {/* Formulaire Ajouter / Modifier */}
+      {/* Formulaire */}
       {formVisible && (
-        <div
-          className="card"
-          style={{ margin: "16px 0", padding: "16px", background: "#f9f9f9" }}
-        >
-          <h3>{currentConge.id ? "Modifier Congé" : "Ajouter Congé"}</h3>
+        <div className="card" style={{ margin: "16px 0" }}>
+          <h3>
+            {currentConge.timeoff_id ? "Modifier Congé" : "Ajouter Congé"}
+          </h3>
+
           <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            {/* <label>Nom de l'employé</label>
+            {/* Employé */}
             <select
-              name="personnels"
-              id="personnels"
+              value={currentConge.employee_id}
               onChange={(e) =>
                 setCurrentConge({
                   ...currentConge,
-                  nom: e.target.value,
+                  employee_id: e.target.value,
                 })
               }
             >
-              {personnels.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nom}
-                </option>
-              ))}
-            </select> */}
-            <input
-              type="text"
-              placeholder="Nom de l'employé"
-              value={currentConge.nom}
+              <option value="">-- Choisir un employé --</option>
+              {personnels &&
+                personnels.map((p) => (
+                  <option key={p.employee_id} value={p.employee_id}>
+                    {p.first_name} {p.last_name}
+                  </option>
+                ))}
+            </select>
+
+            {/* Type de congé */}
+            <select
+              value={currentConge.timeoff_type_id}
               onChange={(e) =>
                 setCurrentConge({
                   ...currentConge,
-                  nom: e.target.value,
+                  timeoff_type_id: e.target.value,
                 })
               }
-            />
+            >
+              <option value="">-- Type de congé --</option>
+              {types &&
+                types.map((t) => (
+                  <option key={t.timeoff_type_id} value={t.timeoff_type_id}>
+                    {t.label}
+                  </option>
+                ))}
+            </select>
+
+            {/* Dates */}
             <input
-              type="text"
-              placeholder="Type de congé"
-              value={currentConge.type}
+              type="date"
+              value={formatDate(currentConge.start_date)}
               onChange={(e) =>
                 setCurrentConge({
                   ...currentConge,
-                  type: e.target.value,
+                  start_date: formatDate(e.target.value),
                 })
               }
             />
             <input
               type="date"
-              placeholder="Date de début"
-              value={formatDate(currentConge.date_debut)}
-              onChange={(e) =>
+              value={formatDate(currentConge.end_date)}
+              onChange={(e) => {
+                const newEndDate = formatDate(e.target.value);
+                let newDuration = currentConge.duration;
+                if (currentConge.start_date && newEndDate) {
+                  newDuration = Math.round(
+                    (new Date(newEndDate) - new Date(currentConge.start_date)) /
+                      (1000 * 60 * 60 * 24) +
+                      1
+                  );
+                }
                 setCurrentConge({
                   ...currentConge,
-                  date_debut: e.target.value,
-                })
-              }
+                  end_date: newEndDate,
+                  duration: newDuration,
+                });
+              }}
             />
+
+            {/* Durée */}
             <input
-              type="date"
-              placeholder="Date de fin"
-              value={formatDate(currentConge.date_fin)}
-              onChange={(e) =>
-                setCurrentConge({
-                  ...currentConge,
-                  date_fin: e.target.value,
-                })
-              }
-            />
-            <input
+              disabled
               type="number"
-              placeholder="Durée en jours"
-              value={currentConge.duree}
-              onChange={(e) =>
-                setCurrentConge({
-                  ...currentConge,
-                  duree: e.target.value,
-                })
-              }
+              placeholder="Durée (jours)"
+              value={getDurationDays(
+                currentConge.start_date,
+                currentConge.end_date
+              )}
             />
-            <input
-              type="text"
-              placeholder="Statut"
-              value={currentConge.statut}
+
+            {/* Statut */}
+            <select
+              value={currentConge.status}
               onChange={(e) =>
-                setCurrentConge({
-                  ...currentConge,
-                  statut: e.target.value,
-                })
+                setCurrentConge({ ...currentConge, status: e.target.value })
               }
-            />
+            >
+              <option value="">-- Statut --</option>
+              <option value="PENDING">En attente</option>
+              <option value="APPROVED">Approuvé</option>
+              <option value="REJECTED">Refusé</option>
+            </select>
           </div>
+
           <div style={{ marginTop: "10px" }}>
             <button className="btn btn-alt" onClick={handleSubmit}>
-              {currentConge.id ? "Modifier" : "Ajouter"}
+              {currentConge.timeoff_id ? "Modifier" : "Ajouter"}
             </button>
             <button
               className="btn btn-danger"
@@ -273,15 +340,15 @@ function Conges() {
         </div>
       )}
 
-      {/* Table des conges */}
+      {/* Tableau */}
       <div className="card">
         <table className="table">
           <thead>
             <tr>
               <th>Employé</th>
-              <th>Type de congé</th>
-              <th>Date de début</th>
-              <th>Date de fin</th>
+              <th>Type</th>
+              <th>Début</th>
+              <th>Fin</th>
               <th>Durée</th>
               <th>Statut</th>
               <th style={{ textAlign: "right" }}>Actions</th>
@@ -289,44 +356,40 @@ function Conges() {
           </thead>
           <tbody>
             {filtered &&
-              filtered.map((p) => {
-                console.log("Nom" + p.nom);
-                return (
-                  <tr key={p.id}>
-                    <td>{p.nom}</td>
-                    <td>{p.type}</td>
-                    <td>{formatDate(p.date_debut)}</td>
-                    <td>{formatDate(p.date_fin)}</td>
-                    <td>{p.duree}</td>
-                    <td>{p.statut}</td>
-                    <td style={{ textAlign: "right" }}>
-                      <button
-                        className="btn btn-alt"
-                        style={{ marginRight: "8px" }}
-                        onClick={() => {
-                          setCurrentConge(p);
-                          setFormVisible(true);
-                        }}
-                      >
-                        Modifier
-                      </button>
-                      <button
-                        className="btn btn-danger"
-                        onClick={() => handleSupprimer(p.id)}
-                      >
-                        Supprimer
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
+              filtered.map((c) => (
+                <tr key={c.id}>
+                  <td>{getEmployeeName(c.employee_id)}</td>
+                  <td>{getTypeLabel(c.timeoff_type_id)}</td>
+                  <td>{formatDate(c.start_date)}</td>
+                  <td>{formatDate(c.end_date)}</td>
+                  <td>{c.duration}</td>
+                  <td>{c.status}</td>
+                  <td style={{ textAlign: "right" }}>
+                    <button
+                      className="btn btn-alt"
+                      style={{ marginRight: "8px" }}
+                      onClick={() => {
+                        setCurrentConge(c);
+                        setFormVisible(true);
+                      }}
+                    >
+                      Modifier
+                    </button>
+                    <button
+                      className="btn btn-danger"
+                      onClick={() => handleSupprimer(c.timeoff_id)}
+                    >
+                      Supprimer
+                    </button>
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
-        {conges.length === 0 && (
-          <div
-            style={{ padding: "16px", color: "#6b7886", textAlign: "center" }}
-          >
-            Aucun personnel trouvé.
+
+        {conges && conges.length === 0 && (
+          <div style={{ padding: "16px", textAlign: "center" }}>
+            Aucun congé trouvé.
           </div>
         )}
       </div>

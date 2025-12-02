@@ -1,4 +1,4 @@
-# CISCO Backend 
+# CISCO Backend
 
 ## Setup
 
@@ -8,6 +8,7 @@
 - Generate `JWT_SECRET_KEY` with: `npm run jwt:generate`
 - Copy the generated key to `.env`
 - Copy `.env-example` to `.env`:
+
 ```js
 # Server port
 PORT=4000
@@ -23,6 +24,7 @@ DATABASE_NAME="cisco"
 JWT_SECRET_KEY="your-super-secret-key"
 
 ```
+
 - Create database and tables by copying `src/db.sql` content to your MySQL RDBMS
 - Create this folder: `src/uploads/`
 - Run the app: `npm run dev`
